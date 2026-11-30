@@ -1,5 +1,7 @@
 Raspberry Pi GBA Loader - Boot up a GameBoy Advance using Multiboot (no cart req.)
 
+###### //TODO: rewrite a readme i guess, below is the original 
+
 ## Description
 The GBA file that you wish to load into the GBA is stored on the raspberry pi local file system.
 

@@ -1,81 +1,30 @@
-Raspberry Pi GBA Loader - Boot up a GameBoy Advance using Multiboot (no cart req.)
+# GBA Multiboot Enhanced
+## This program is meant to send and execute a *multiboot-compatible* ROM on real Gameboy Advance (SP) hardware via the Link cable from a RaspberryPi, requiring no cartridge and only basic wiring in terms of hardware
 
-###### //TODO: rewrite a readme i guess, below is the original 
+![ignore my shitty hardware, trust](images/proof.jpg)
+###### ignore my shitty hardware, trust
 
-## Description
-The GBA file that you wish to load into the GBA is stored on the raspberry pi local file system.
+### But first, what is multiboot?
+Upon booting its BIOS without any cartridge plugged in, the GBA (and **only** the GBA) goes in a state where it waits for some bytes to be received over the Link port to then reveive an executable ROM from that same port (you can also trigger that effect with a cart by holding start+select at boot), this was used for some games (like some mario games) to enable 2-console multiplayer with only one game cartridge.
 
-1. run multiboot program
-2. turn on GBA
-3. next is nothing. very simple! :D
+In the technical side, that protocol loads ROM data starting at address `0x02000000` (so that is in WRAM, instead of the usual `0x08000000` that gets mapped to cartridge ROM) and the ROM is sent to the console through the SPI bus (which the Link port uses)
 
+### Wait... how do i plug a GameBoy advance into a computer?
+The RaspberryPi 2/3/4/5 board provides 40 GPIO pins including SPI interfaces on pins 19, 21 and 23, that's what we're gonna use. You can sacrifice an old/aftermarket Link cable and solder directly to the pins, or like i did reuse the Link connector from an old broken Gameboy and make a little adapter out of it
 
-## Wiring
-GBA connector(cable side). probably any cable color is different.
+Here's a little wiring diagram so you know how to wire the thing:
 
-  T
-1 3 5         1 3v, xxx 3 SI, wht 5 SC, red
-2 4 6         2 SO, blk 4 SD, grn 6 GN, xxx
+![wiring diagram](images/wiring_info.png)
+###### images from [RPi hardware docs](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html) and [gba-remote-play](https://github.com/afska/gba-remote-play), slightly edited
 
-GBA   --- raspberry pi b+
-
-6-GND     GND
-3-SI      GPIO 10 (SPI_MOSI)
-2-SO      GPIO  9 (SPI_MISO)
-5-SC      GPIO 11 (SPI_SCLK)
+### Usage:
+//todo, or should i say "towrite"
 
 
-## command log
-$ gcc -Wall -o multiboot multiboot.c -lpigpio
-$ sudo ./multiboot
+#### TODO:
+[ ] make this readme more clean and serious (and complete it)
+[ ] Add new features to the code (save dumping, loading of classic GB games, a cleaner interface, etc...)
 
-Looking for GBA 0x72026202
-0x72026202 0x00006202  ; Found GBA
-0x72026202 0x00006102  ; Recognition OK
-Send Header(NoDebug)
-0x00020000 0x00006200  ; Transfer of header data complete
-0x72026200 0x00006202  ; Exchange master/slave info again
-0x72026202 0x000063d1  ; Send palette data
-0x73c563d1 0x000063d1  ; Send palette data, receive 0x73hh****
-0x73c563d1 0x000064d4  ; Send handshake data
-0x739564d4 0x000013c0  ; Send length info, receive seed 0x**cc****
-Send encrypted data(NoDebug)
-Wait for GBA to respond with CRC 0x00750065
-0x00750065 0x00000066  ; GBA ready with CRC
-0x5a470066 0x00005a47  ; Let's exchange CRC!
-CRC ...hope they match!
-MulitBoot done
-
-
-## command log(old)
-$ gcc -o multiboot multiboot.c -lwiringPi
-$ sudo ./multiboot
-
-
-## Author
-
-Ken Kaarvik    kkaarvik@yahoo.com    Nov 13, 2010
-akkera102                            Nov 08, 2014(mbed version)
-akkera102                            May 20, 2016(raspberry pi version)
-
-
-
-
-## 2017/06/26
-## added. savedata backup tool
-
-1. at one's own risk.
-2. Tool can't action keyboard. you use gameboy button.(L+A+B or R+A+B)
-3. Please press the button at the same time. It often happens that timing does not match.
-
-Reference link. simple source code. Thank you!
-https://www.chishm.com/SendSave/index.html
-
-
-## 2018/09/17
-## Rewrite version
-https://github.com/akkera102/gba_03_multiboot
-
-
-## 2024/01/09
-## Changed to pigpio library because WiringPi library is no longer supported.
+### Credits:
+Ken Kaarvik: originally wrote the code back in Nov 13, 2010
+akkera102: rewrote the code in 2014 and made the RPi version in May 20, 2016
